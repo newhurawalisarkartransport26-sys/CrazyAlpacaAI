@@ -1,0 +1,46 @@
+
+name: Build Crazy Alpaca AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract uploaded project ZIP
+        run: |
+          for f in ./*.zip; do
+            [ -f "$f" ] && unzip -o "$f" -d .
+          done
+          PROJECT_DIR=$(find . -name settings.gradle.kts -printf '%h\n' | head -n 1)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Android project not found"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: cd "$PROJECT_DIR" && gradle :app:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrazyAlpacaAI-debug-apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          
