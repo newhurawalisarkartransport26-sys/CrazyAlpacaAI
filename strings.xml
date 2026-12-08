@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Crazy Alpaca AI</string>
+    <string name="accessibility_description">Allows Crazy Alpaca AI to perform taps after you explicitly enable the service.</string>
+</resources>
